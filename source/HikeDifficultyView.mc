@@ -73,6 +73,22 @@ class HikeDifficultyView extends WatchUi.SimpleDataField {
         initializeChartValue();
     }
 
+    function onTimerStop() as Void {
+        var info = Activity.getActivityInfo();
+        var difficulty = HikeDifficultyView.calculateFinalSessionUpdate(
+            info.elapsedDistance,
+            info.totalAscent,
+            lastDifficulty
+        );
+
+        // Keep the last valid score if the stop-time reading is stale.
+        var sessionField = hikeDifficultyField;
+        if (difficulty != null && sessionField != null) {
+            sessionField.setData(difficulty);
+            lastDifficulty = difficulty;
+        }
+    }
+
     function compute(info as Activity.Info) as Numeric or Duration or String or Null {
         if (Activity has :TIMER_STATE_OFF && info has :timerState) {
             var timerState = info.timerState;
@@ -112,6 +128,26 @@ class HikeDifficultyView extends WatchUi.SimpleDataField {
         lastDifficulty = difficultyFloat;
 
         return HikeDifficultyView.displayDifficulty(difficultyFloat);
+    }
+
+    // Return an update only if the final reading improves the cached score.
+    static function calculateFinalSessionUpdate(
+        elapsedDistance as Float?,
+        totalAscent as Numeric?,
+        previousDifficulty as Float?
+    ) as Float? {
+        var difficulty = HikeDifficultyView.calculateActivityDifficulty(
+            elapsedDistance,
+            totalAscent
+        );
+        if (difficulty == null) {
+            return null;
+        }
+        if (previousDifficulty != null && difficulty <= previousDifficulty) {
+            return null;
+        }
+
+        return difficulty;
     }
 
     static function displayDifficulty(difficulty as Float?) as Number or String {

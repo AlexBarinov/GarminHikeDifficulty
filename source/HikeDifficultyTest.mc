@@ -104,3 +104,52 @@ function testCalculateDifficultyOfficialShenandoahExample(logger as Test.Logger)
     Test.assertEqual(209, HikeDifficultyView.displayDifficulty(difficulty));
     return true;
 }
+
+(:test)
+function testFinalSessionUpdateUsesHigherStopReading(logger as Test.Logger) as Boolean {
+    // Regression case: the final native distance is about two meters higher.
+    var previous = HikeDifficultyView.calculateActivityDifficulty(2585.69, 95);
+    var updated = HikeDifficultyView.calculateFinalSessionUpdate(2587.64, 95, previous);
+
+    if (previous == null || updated == null) {
+        return false;
+    }
+    Test.assert(previous > 31.646 && previous < 31.648);
+    Test.assert(updated > 31.658 && updated < 31.660);
+    Test.assert(updated > previous);
+    Test.assertEqual(HikeDifficultyView.getFitDifficultyKey(previous),
+        HikeDifficultyView.getFitDifficultyKey(updated));
+    return true;
+}
+
+(:test)
+function testFinalSessionUpdatePreservesPreviousScore(logger as Test.Logger) as Boolean {
+    var previous = HikeDifficultyView.calculateActivityDifficulty(2587.64, 95);
+    if (previous == null) {
+        return false;
+    }
+
+    Test.assert(HikeDifficultyView.calculateFinalSessionUpdate(2587.64, 95, previous) == null);
+    Test.assert(HikeDifficultyView.calculateFinalSessionUpdate(2500.0, 95, previous) == null);
+    Test.assert(HikeDifficultyView.calculateFinalSessionUpdate(2587.64, 94, previous) == null);
+    Test.assert(HikeDifficultyView.calculateFinalSessionUpdate(0.0, 0, previous) == null);
+    Test.assert(HikeDifficultyView.calculateFinalSessionUpdate(null, 95, previous) == null);
+    Test.assert(HikeDifficultyView.calculateFinalSessionUpdate(2587.64, null, previous) == null);
+    Test.assert(HikeDifficultyView.calculateFinalSessionUpdate(-1.0, 95, previous) == null);
+    Test.assert(HikeDifficultyView.calculateFinalSessionUpdate(2587.64, -1, previous) == null);
+
+    var invalidReading = Math.sqrt(-1.0).toFloat();
+    Test.assert(HikeDifficultyView.calculateFinalSessionUpdate(invalidReading, 95, previous) == null);
+    Test.assert(HikeDifficultyView.calculateFinalSessionUpdate(2587.64, invalidReading, previous) == null);
+    return true;
+}
+
+(:test)
+function testFinalSessionUpdateWithoutPreviousScore(logger as Test.Logger) as Boolean {
+    Test.assertEqual(0.0, HikeDifficultyView.calculateFinalSessionUpdate(100.0, 0, null));
+    Test.assertEqual(HikeDifficultyView.calculateActivityDifficulty(2587.64, 95),
+        HikeDifficultyView.calculateFinalSessionUpdate(2587.64, 95, null));
+    Test.assert(HikeDifficultyView.calculateFinalSessionUpdate(null, 95, null) == null);
+    Test.assert(HikeDifficultyView.calculateFinalSessionUpdate(100.0, null, null) == null);
+    return true;
+}

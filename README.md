@@ -54,6 +54,8 @@ See [TESTING.md](TESTING.md) for the automated unit tests, Connect IQ build chec
 - Fixed: display `--` instead of a blank field before an activity starts or when no valid difficulty score is available.
 - Fixed: initialize the FIT chart value to 0.0 before recording begins to avoid an unset (NaN) first chart sample.
 - Fixed: reject NaN distance and ascent readings in the Connect IQ runtime.
+- Improved: refresh the session difficulty when the activity timer stops, preserving the previous score if the final reading is missing, invalid, equal or lower.
+- Improved: display the Garmin Connect difficulty chart to one decimal place.
 
 #### Version [1.10.0](https://github.com/AlexBarinov/GarminHikeDifficulty/releases/tag/1.10.0)
 
