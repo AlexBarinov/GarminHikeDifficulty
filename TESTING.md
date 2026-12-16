@@ -2,9 +2,9 @@
 
 ## Automated checks
 
-The Connect IQ workflow runs on pushes to `main`, pull requests and manual runs. It pins SDK 9.2.0, uses a disposable CI-only signing key, compiles representative older and newer data-field targets, and runs the Monkey C unit tests in the fēnix 7 simulator. The toolkit's device-definition snapshot predates some newer watch models, so the workflow does not claim to validate every manifest target. Before releasing, install current devices using Garmin SDK Manager and use **Monkey C: Export Project** in VS Code to build all supported targets. Do not upload the production developer signing key to CI.
+The Connect IQ workflow runs on pushes to `main`, pull requests and manual runs. It pins SDK 9.3.1, uses a disposable CI-only signing key, compiles representative older and newer data-field targets, and runs the Monkey C unit tests in the fēnix 7 simulator. The toolkit's device-definition snapshot predates some newer watch models, so the workflow does not claim to validate every manifest target. Before releasing, install current devices using Garmin SDK Manager and use **Monkey C: Export Project** in VS Code to build all supported targets. Do not upload the production developer signing key to CI.
 
-Locally, install the Connect IQ SDK and the desired simulator device, then use Garmin's [unit testing instructions](https://developer.garmin.com/connect-iq/core-topics/unit-testing/). The tests cover the formula, zero and negative inputs, non-numeric sensor readings, official Shenandoah benchmark, float overflow protection, floor display and 0.1-point chart thresholds.
+Locally, install Connect IQ SDK 9.3.1 and the desired simulator device, then use Garmin's [unit testing instructions](https://developer.garmin.com/connect-iq/core-topics/unit-testing/). The tests cover the formula, zero and negative inputs, non-numeric sensor readings, official Shenandoah benchmark, float overflow protection, floor display and 0.1-point chart thresholds.
 
 ## Manual activity lifecycle checks
 

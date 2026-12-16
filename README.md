@@ -47,7 +47,7 @@ See [TESTING.md](TESTING.md) for the automated unit tests, Connect IQ build chec
 
 ## Changelog
 
-#### Unreleased
+#### Version 1.10.0
 
 - Added: Connect IQ targets for Forerunner® 70, 165/165 Music and 170/170 Music, D2™ Mach 2 and Mach 2 Pro, Approach® S72 43mm/47mm, Enduro™ 4, fēnix® 9/9 Pro, and MARQ® (Gen 3), in addition to fēnix® 5X/5X Plus.
 - Fixed: removed the redundant Enduro™ 2 target (already supported through the fēnix® 7X target).
@@ -57,7 +57,7 @@ See [TESTING.md](TESTING.md) for the automated unit tests, Connect IQ build chec
 - Changed: improved calculation precision, guarding against invalid numerical inputs and overflow.
 - Changed: FIT field creation failures no longer prevent the data field from calculating difficulty; enabled strict type checking.
 - Added: automated calculation and sensor-input tests, build checks, and a manual lifecycle/FIT verification checklist.
-
+- Changed: rebuilt with Connect IQ SDK 9.3.1.
 
 #### Version 1.9.0
 

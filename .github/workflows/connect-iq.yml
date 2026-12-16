@@ -29,7 +29,7 @@ jobs:
       - name: Set up Connect IQ SDK and simulator
         uses: DuckSoft/setup-connectiq-actions@64f7145dcd1087c262d89f5f714fa03af27b3cba # v2
         with:
-          sdk-version: '9.2.0'
+          sdk-version: '9.3.1'
           install-simulator-dependencies: 'true'
 
       - name: Create disposable test signing key
