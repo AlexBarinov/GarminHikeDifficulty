@@ -2,6 +2,8 @@
 
 ## Hiking Difficulty
 
+[![Connect IQ](https://github.com/AlexBarinov/GarminHikeDifficulty/actions/workflows/connect-iq.yml/badge.svg?branch=main)](https://github.com/AlexBarinov/GarminHikeDifficulty/actions/workflows/connect-iq.yml)
+
 This is a data field for Garmin watches that calculates your real time [Shenandoah's Hiking Difficulty](https://www.nps.gov/shen/planyourvisit/how-to-determine-hiking-difficulty.htm). The hike difficulty is based on current distance and elevation gained, and given as a score. 
 
 Based on the score, hikes may be categorized as:
