@@ -77,6 +77,7 @@ function testCalculateActivityDifficultyRejectsInvalidInputs(logger as Test.Logg
     Test.assert(HikeDifficultyView.calculateActivityDifficulty(5000.0, -50) == null);
 
     var invalidReading = Math.sqrt(-1.0).toFloat();
+    Test.assert(invalidReading != invalidReading);
     Test.assert(HikeDifficultyView.calculateActivityDifficulty(invalidReading, 500) == null);
     Test.assert(HikeDifficultyView.calculateActivityDifficulty(5000.0, invalidReading) == null);
     return true;

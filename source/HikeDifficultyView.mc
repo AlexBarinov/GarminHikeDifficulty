@@ -137,9 +137,11 @@ class HikeDifficultyView extends WatchUi.SimpleDataField {
 
         var ascent = totalAscent.toFloat();
         var maxFloat = 3.4028235e38f;
-        // Ordered comparisons reject NaN; the upper bound rejects positive infinity.
-        if (!(elapsedDistance >= 0.0 && elapsedDistance <= maxFloat) ||
-            !(ascent >= 0.0 && ascent <= maxFloat)) {
+        // Explicit self-comparison catches NaN, including values returned by Math.
+        // Range checks reject negative values and positive infinity.
+        if (elapsedDistance != elapsedDistance || ascent != ascent ||
+            elapsedDistance < 0.0 || ascent < 0.0 ||
+            elapsedDistance > maxFloat || ascent > maxFloat) {
             return null;
         }
 
