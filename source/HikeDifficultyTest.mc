@@ -147,7 +147,7 @@ function testFinalSessionUpdatePreservesPreviousScore(logger as Test.Logger) as 
 (:test)
 function testFinalSessionUpdateWithoutPreviousScore(logger as Test.Logger) as Boolean {
     Test.assertEqual(0.0, HikeDifficultyView.calculateFinalSessionUpdate(100.0, 0, null));
-    Test.assertEqual(HikeDifficultyView.calculateActivityDifficulty(2587.64, 95),
+    Test.assertEqual(HikeDifficultyView.calculateDifficulty(2587.64, 95.0),
         HikeDifficultyView.calculateFinalSessionUpdate(2587.64, 95, null));
     Test.assert(HikeDifficultyView.calculateFinalSessionUpdate(null, 95, null) == null);
     Test.assert(HikeDifficultyView.calculateFinalSessionUpdate(100.0, null, null) == null);
