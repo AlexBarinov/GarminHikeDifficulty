@@ -39,7 +39,8 @@ function testCalculateDifficultyClampsMaxFloat(logger as Test.Logger) as Boolean
 }
 
 (:test)
-function testDisplayDifficultyFloors(logger as Test.Logger) as Boolean {
+function testDisplayDifficultyPlaceholderAndFloor(logger as Test.Logger) as Boolean {
+    Test.assertEqual("--", HikeDifficultyView.displayDifficulty(null));
     Test.assertEqual(0, HikeDifficultyView.displayDifficulty(0.0));
     Test.assertEqual(49, HikeDifficultyView.displayDifficulty(49.99));
     Test.assertEqual(50, HikeDifficultyView.displayDifficulty(50.0));

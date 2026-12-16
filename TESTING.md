@@ -12,14 +12,14 @@ Use the simulator's FIT Data playback or a watch with the field installed in a H
 
 | Scenario | Expected behavior |
 | --- | --- |
-| Activity not started | Field displays a placeholder on devices reporting timer state. |
+| Activity not started | Field displays `--` on devices reporting timer state. |
 | Start a flat hike | Valid zero elevation gain displays 0, not a placeholder. |
-| Start with no available sensor data | Placeholder until the first valid sample. |
+| Start with no available sensor data | `--` until the first valid sample; the chart has an initial 0.0 starting value. |
 | Normal hiking | Score follows accumulated distance and ascent, rounded down on the watch. |
 | Missing, negative or NaN reading after a valid score | Watch retains the previous score; neither FIT value is replaced with zero. |
 | Pause/resume or Auto Pause | Retains the previous score; subsequent valid samples update it normally. |
 | Save an activity | FIT session value is the most recent valid floating-point score. |
-| Reset, discard or start a new activity | No difficulty state carries over; the first valid sample initializes both fields. |
+| Reset, discard or start a new activity | No cached difficulty state carries over; the chart starts at 0.0 and the first valid sample updates both fields. |
 | FIT field creation unavailable | Watch still computes and displays difficulty. Test each field independently if possible. |
 | Multiple samples in one 0.1-point bucket | Chart submission key remains unchanged but the session receives every changed valid Float value. |
 | Crossing a 0.1-point threshold | Chart receives the original Float, not a rounded score. |
@@ -31,4 +31,4 @@ For one paused/resumed hike and one flat hike, export the original FIT file and 
 - Session: `hike_difficulty` (field 0).
 - Record: `hike_difficulty_time` (field 1).
 
-Inspect the activity summary and chart in Garmin Connect. The session should preserve the latest valid difficulty rather than the chart's quantized update threshold. Compare Smart Recording and Every Second Recording if assessing FIT file size: the 0.1-point threshold limits calls to `setData()`, not the firmware's actual recording rate.
+When the data field is loaded before starting, check that the first chart record contains 0.0 rather than an unset/NaN value; also verify that the previous activity's final values are unaffected after saving or resetting. Inspect the activity summary and chart in Garmin Connect. The session should preserve the latest valid difficulty rather than the chart's quantized update threshold. Compare Smart Recording and Every Second Recording if assessing FIT file size: the 0.1-point threshold limits calls to `setData()`, not the firmware's actual recording rate.

@@ -32,6 +32,8 @@ class HikeDifficultyView extends WatchUi.SimpleDataField {
             units
         );
 
+        initializeChartValue();
+
         label = (WatchUi.loadResource(Rez.Strings.DifficultyLabel) as String).toUpper();
     }
 
@@ -58,8 +60,17 @@ class HikeDifficultyView extends WatchUi.SimpleDataField {
         lastFitDifficultyKey = null;
     }
 
+    // Stage the starting score before the first FIT record can be written.
+    private function initializeChartValue() as Void {
+        var recordField = hikeDifficultyTimeField;
+        if (recordField != null) {
+            recordField.setData(0.0);
+        }
+    }
+
     function onTimerReset() as Void {
         resetCache();
+        initializeChartValue();
     }
 
     function compute(info as Activity.Info) as Numeric or Duration or String or Null {
@@ -67,7 +78,7 @@ class HikeDifficultyView extends WatchUi.SimpleDataField {
             var timerState = info.timerState;
             if (timerState != null && timerState == Activity.TIMER_STATE_OFF) {
                 resetCache();
-                return null;
+                return HikeDifficultyView.displayDifficulty(null);
             }
         }
 
@@ -76,8 +87,7 @@ class HikeDifficultyView extends WatchUi.SimpleDataField {
             info.totalAscent
         );
         if (difficultyFloat == null) {
-            var cachedDifficulty = lastDifficulty;
-            return cachedDifficulty != null ? HikeDifficultyView.displayDifficulty(cachedDifficulty) : null;
+            return HikeDifficultyView.displayDifficulty(lastDifficulty);
         }
 
         // Update the Garmin Connect chart at 0.1-point thresholds.
@@ -104,7 +114,11 @@ class HikeDifficultyView extends WatchUi.SimpleDataField {
         return HikeDifficultyView.displayDifficulty(difficultyFloat);
     }
 
-    static function displayDifficulty(difficulty as Float) as Number {
+    static function displayDifficulty(difficulty as Float?) as Number or String {
+        if (difficulty == null) {
+            return "--";
+        }
+
         return Math.floor(difficulty).toNumber();
     }
 
