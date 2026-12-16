@@ -49,7 +49,7 @@ See [TESTING.md](TESTING.md) for the automated unit tests, Connect IQ build chec
 
 #### Version 1.10.0
 
-- Added: Connect IQ targets for Forerunner® 70, 165/165 Music and 170/170 Music, D2™ Mach 2 and Mach 2 Pro, Approach® S72 43mm/47mm, Enduro™ 4, fēnix® 9/9 Pro, and MARQ® (Gen 3), in addition to fēnix® 5X/5X Plus.
+- Added: support for Forerunner® 165, Forerunner® 165 Music, fēnix® 5X and fēnix® 5X Plus.
 - Fixed: removed the redundant Enduro™ 2 target (already supported through the fēnix® 7X target).
 - Fixed: missing or invalid distance/ascent readings no longer replace a valid difficulty score with zero; valid flat activities still have a difficulty of zero.
 - Changed: the watch displays the difficulty rounded down to an integer. Before an activity starts, the field displays a placeholder.
