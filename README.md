@@ -47,20 +47,24 @@ See [TESTING.md](TESTING.md) for the automated unit tests, Connect IQ build chec
 
 ## Changelog
 
-#### Version 1.10.0
+#### Version [1.10.1](https://github.com/AlexBarinov/GarminHikeDifficulty/releases/tag/1.10.1)
+
+- Fixed: display `--` instead of a blank field before an activity starts or when no valid difficulty score is available.
+- Fixed: initialize the FIT chart value to 0.0 before recording begins to avoid an unset (NaN) first chart sample.
+
+#### Version [1.10.0](https://github.com/AlexBarinov/GarminHikeDifficulty/releases/tag/1.10.0)
 
 - Added: support for Forerunner® 165, Forerunner® 165 Music, fēnix® 5X and fēnix® 5X Plus.
 - Fixed: removed the redundant Enduro™ 2 target (already supported through the fēnix® 7X target).
 - Fixed: missing or invalid distance/ascent readings no longer replace a valid difficulty score with zero; valid flat activities still have a difficulty of zero.
-- Changed: the watch displays the difficulty rounded down to an integer, or `--` before an activity starts or when no valid score is available.
-- Fixed: initialize the FIT chart value to 0.0 before recording begins to avoid an unset first chart sample.
+- Changed: the watch displays the difficulty rounded down to an integer and returns no value before an activity starts.
 - Changed: the FIT session value retains full Float precision; chart values also remain Floats but are only submitted when the 0.1-point comparison key changes.
 - Changed: improved calculation precision, guarding against invalid numerical inputs and overflow.
 - Changed: FIT field creation failures no longer prevent the data field from calculating difficulty; enabled strict type checking.
 - Added: automated calculation and sensor-input tests, build checks, and a manual lifecycle/FIT verification checklist.
 - Changed: rebuilt with Connect IQ SDK 9.3.1.
 
-#### Version 1.9.0
+#### Version [1.9.0](https://github.com/AlexBarinov/GarminHikeDifficulty/releases/tag/1.9.0)
 
 - Added: support for Descent™ G2 and Venu® X1.
 - Changed: rebuilt with Connect IQ SDK 9.2.
