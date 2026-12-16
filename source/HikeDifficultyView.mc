@@ -16,8 +16,7 @@ class HikeDifficultyView extends WatchUi.SimpleDataField {
     function initialize() {
         SimpleDataField.initialize();
 
-        lastDifficulty = null;
-        lastFitDifficultyKey = null;
+        resetCache();
 
         var units = WatchUi.loadResource(Rez.Strings.DifficultyUnits) as String;
         hikeDifficultyField = createDifficultyField(
@@ -54,33 +53,32 @@ class HikeDifficultyView extends WatchUi.SimpleDataField {
         }
     }
 
-    function onTimerReset() as Void {
+    private function resetCache() as Void {
         lastDifficulty = null;
         lastFitDifficultyKey = null;
+    }
+
+    function onTimerReset() as Void {
+        resetCache();
     }
 
     function compute(info as Activity.Info) as Numeric or Duration or String or Null {
         if (Activity has :TIMER_STATE_OFF && info has :timerState) {
             var timerState = info.timerState;
             if (timerState != null && timerState == Activity.TIMER_STATE_OFF) {
-                lastDifficulty = null;
-                lastFitDifficultyKey = null;
+                resetCache();
                 return null;
             }
         }
 
-        var elapsedDistance = info.elapsedDistance;
-        var totalAscent = info.totalAscent;
-
-        if (elapsedDistance == null || totalAscent == null) {
+        var difficultyFloat = HikeDifficultyView.calculateActivityDifficulty(
+            info.elapsedDistance,
+            info.totalAscent
+        );
+        if (difficultyFloat == null) {
             var cachedDifficulty = lastDifficulty;
             return cachedDifficulty != null ? HikeDifficultyView.displayDifficulty(cachedDifficulty) : null;
         }
-
-        var difficultyFloat = HikeDifficultyView.calculateDifficulty(
-            elapsedDistance,
-            totalAscent.toFloat()
-        );
 
         // Update the Garmin Connect chart at 0.1-point thresholds.
         var fitDifficultyKey = HikeDifficultyView.getFitDifficultyKey(difficultyFloat);
@@ -112,6 +110,26 @@ class HikeDifficultyView extends WatchUi.SimpleDataField {
 
     static function getFitDifficultyKey(difficulty as Float) as Long {
         return Math.floor(difficulty.toDouble() * 10.0d).toLong();
+    }
+
+    // Missing or invalid readings are different from a valid zero-difficulty activity.
+    static function calculateActivityDifficulty(
+        elapsedDistance as Float?,
+        totalAscent as Numeric?
+    ) as Float? {
+        if (elapsedDistance == null || totalAscent == null) {
+            return null;
+        }
+
+        var ascent = totalAscent.toFloat();
+        var maxFloat = 3.4028235e38f;
+        // Ordered comparisons reject NaN; the upper bound rejects positive infinity.
+        if (!(elapsedDistance >= 0.0 && elapsedDistance <= maxFloat) ||
+            !(ascent >= 0.0 && ascent <= maxFloat)) {
+            return null;
+        }
+
+        return HikeDifficultyView.calculateDifficulty(elapsedDistance, ascent);
     }
 
     static function calculateDifficulty(

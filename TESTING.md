@@ -1,0 +1,34 @@
+# Testing
+
+## Automated checks
+
+The Connect IQ workflow runs on pushes to `main`, pull requests and manual runs. It pins SDK 9.2.0, uses a disposable CI-only signing key, compiles representative older and newer data-field targets, and runs the Monkey C unit tests in the fēnix 7 simulator. The toolkit's device-definition snapshot predates some newer watch models, so the workflow does not claim to validate every manifest target. Before releasing, install current devices using Garmin SDK Manager and use **Monkey C: Export Project** in VS Code to build all supported targets. Do not upload the production developer signing key to CI.
+
+Locally, install the Connect IQ SDK and the desired simulator device, then use Garmin's [unit testing instructions](https://developer.garmin.com/connect-iq/core-topics/unit-testing/). The tests cover the formula, zero and negative inputs, non-numeric sensor readings, official Shenandoah benchmark, float overflow protection, floor display and 0.1-point chart thresholds.
+
+## Manual activity lifecycle checks
+
+Use the simulator's FIT Data playback or a watch with the field installed in a Hiking activity. Run this checklist before a release. Real hardware is especially important for the timer lifecycle and FIT recording behavior, which the pure calculation tests cannot verify.
+
+| Scenario | Expected behavior |
+| --- | --- |
+| Activity not started | Field displays a placeholder on devices reporting timer state. |
+| Start a flat hike | Valid zero elevation gain displays 0, not a placeholder. |
+| Start with no available sensor data | Placeholder until the first valid sample. |
+| Normal hiking | Score follows accumulated distance and ascent, rounded down on the watch. |
+| Missing, negative or NaN reading after a valid score | Watch retains the previous score; neither FIT value is replaced with zero. |
+| Pause/resume or Auto Pause | Retains the previous score; subsequent valid samples update it normally. |
+| Save an activity | FIT session value is the most recent valid floating-point score. |
+| Reset, discard or start a new activity | No difficulty state carries over; the first valid sample initializes both fields. |
+| FIT field creation unavailable | Watch still computes and displays difficulty. Test each field independently if possible. |
+| Multiple samples in one 0.1-point bucket | Chart submission key remains unchanged but the session receives every changed valid Float value. |
+| Crossing a 0.1-point threshold | Chart receives the original Float, not a rounded score. |
+
+## FIT recording check
+
+For one paused/resumed hike and one flat hike, export the original FIT file and check that the developer fields retain their original identities and Float type:
+
+- Session: `hike_difficulty` (field 0).
+- Record: `hike_difficulty_time` (field 1).
+
+Inspect the activity summary and chart in Garmin Connect. The session should preserve the latest valid difficulty rather than the chart's quantized update threshold. Compare Smart Recording and Every Second Recording if assessing FIT file size: the 0.1-point threshold limits calls to `setData()`, not the firmware's actual recording rate.

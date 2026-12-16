@@ -1,0 +1,58 @@
+name: Connect IQ
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Connect IQ SDK and simulator
+        uses: DuckSoft/setup-connectiq-actions@64f7145dcd1087c262d89f5f714fa03af27b3cba # v2
+        with:
+          sdk-version: '9.2.0'
+          install-simulator-dependencies: 'true'
+
+      - name: Create disposable test signing key
+        run: |
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:4096 -out "$RUNNER_TEMP/test-key.pem"
+          openssl pkcs8 -topk8 -inform PEM -outform DER -in "$RUNNER_TEMP/test-key.pem" -out "$RUNNER_TEMP/test-key.der" -nocrypt
+
+      # The pinned device bundle predates some newer watch models. Full export
+      # with current device definitions is a separate release checklist item.
+      - name: Compile representative watches
+        run: |
+          mkdir -p "$RUNNER_TEMP/build"
+          for device in vivoactive_hr fenix5xplus instinct2 fr165 fenix8pro47mm; do
+            monkeyc -f monkey.jungle -d "$device" -o "$RUNNER_TEMP/build/$device.prg" -y "$RUNNER_TEMP/test-key.der"
+          done
+
+      - name: Compile unit tests
+        run: |
+          monkeyc -f monkey.jungle -d fenix7 -o "$RUNNER_TEMP/build/tests.prg" -y "$RUNNER_TEMP/test-key.der" -t
+
+      - name: Run unit tests in the simulator
+        run: |
+          curl --fail --silent --show-error --location \
+            https://raw.githubusercontent.com/DuckSoft/setup-connectiq-actions/64f7145dcd1087c262d89f5f714fa03af27b3cba/tests/run-simulator-tests.sh \
+            -o "$RUNNER_TEMP/run-simulator-tests.sh"
+          bash "$RUNNER_TEMP/run-simulator-tests.sh" "$RUNNER_TEMP/build/tests.prg" fenix7

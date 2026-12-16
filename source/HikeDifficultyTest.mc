@@ -1,4 +1,5 @@
 import Toybox.Lang;
+import Toybox.Math;
 import Toybox.Test;
 
 (:test)
@@ -63,5 +64,41 @@ function testFitDifficultyKeyThresholds(logger as Test.Logger) as Boolean {
     Test.assertEqual(1234l, HikeDifficultyView.getFitDifficultyKey(123.499));
     Test.assertEqual(1235l, HikeDifficultyView.getFitDifficultyKey(123.5));
     Test.assertEqual(0l, HikeDifficultyView.getFitDifficultyKey(0.0));
+    return true;
+}
+
+(:test)
+function testCalculateActivityDifficultyRejectsInvalidInputs(logger as Test.Logger) as Boolean {
+    Test.assert(HikeDifficultyView.calculateActivityDifficulty(null, null) == null);
+    Test.assert(HikeDifficultyView.calculateActivityDifficulty(null, 500) == null);
+    Test.assert(HikeDifficultyView.calculateActivityDifficulty(5000.0, null) == null);
+    Test.assert(HikeDifficultyView.calculateActivityDifficulty(-100.0, 500) == null);
+    Test.assert(HikeDifficultyView.calculateActivityDifficulty(5000.0, -50) == null);
+
+    var invalidReading = Math.sqrt(-1.0).toFloat();
+    Test.assert(HikeDifficultyView.calculateActivityDifficulty(invalidReading, 500) == null);
+    Test.assert(HikeDifficultyView.calculateActivityDifficulty(5000.0, invalidReading) == null);
+    return true;
+}
+
+(:test)
+function testCalculateActivityDifficultyAcceptsZeroAndValidInputs(logger as Test.Logger) as Boolean {
+    Test.assertEqual(0.0, HikeDifficultyView.calculateActivityDifficulty(0.0, 0));
+    Test.assertEqual(0.0, HikeDifficultyView.calculateActivityDifficulty(0.0, 500));
+    Test.assertEqual(0.0, HikeDifficultyView.calculateActivityDifficulty(5000.0, 0));
+
+    var difficulty = HikeDifficultyView.calculateActivityDifficulty(5000.0, 500);
+    if (difficulty == null) {
+        return false;
+    }
+    Test.assertEqual(HikeDifficultyView.calculateDifficulty(5000.0, 500.0), difficulty);
+    return true;
+}
+
+(:test)
+function testCalculateDifficultyOfficialShenandoahExample(logger as Test.Logger) as Boolean {
+    var difficulty = HikeDifficultyView.calculateDifficulty(16093.44, 670.56);
+    Test.assert(difficulty > 209.75 && difficulty < 209.77);
+    Test.assertEqual(209, HikeDifficultyView.displayDifficulty(difficulty));
     return true;
 }
